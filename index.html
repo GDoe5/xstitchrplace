@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Cross stitching r/place</title>
+<meta name="claude:search" content="Website for a community project cross stitching the whole r/place 2022 canvas in 400 sections. Explore the canvas, drag a time slider to watch sections get finished, and open any section to scroll through its progress photos, dates and thread colours. Looks like aida fabric with stitched lettering on an orange cross stitch chart grid.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Karla:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<header><div class="wrap">
+  <b><a href="#home">Cross stitching r/place</a></b>
+  <nav aria-label="Main"><a href="#home">The project</a><a href="#canvas">The canvas</a></nav>
+</div></header>
+
+<main id="v-home">
+  <section class="hero"><div class="wrap">
+    <div>
+      <h1 data-stitch>We’re cross stitching all of r/place 2022</h1>
+      <p>In April 2022, Reddit users covered a blank canvas in pixel art, one pixel at a time. We’re turning the whole thing into fabric.</p>
+      <p>It’s split into 400 sections, stitched by hand by volunteers around the world. We’ve been going for <span id="age">over four years</span>, and <span id="left">nearly every section</span>.</p>
+      <a class="btn" href="#canvas">Explore the canvas</a>
+    </div>
+    <a class="pic" href="#canvas" aria-label="Explore the canvas"><canvas id="mini" width="1000" height="1000"></canvas></a>
+  </div></section>
+
+  <section class="block"><div class="wrap two">
+    <h2 data-stitch>How big is it?</h2>
+    <div>
+      <p>The canvas is 2,000 by 2,000 pixels, and every pixel is one stitch. Each section is 100 stitches square and takes about 100 hours, so the finished piece will hold around 40,000 hours of work. Sewn together it will be about 2.8 metres across.</p>
+      <p id="people"></p>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap two">
+    <div><h2 data-stitch>Our story so far</h2><p class="note" style="margin-top:12px">Draft: these dates come from the project’s records. The full story is still being written.</p></div>
+    <ol class="story" id="story"></ol>
+  </div></section>
+
+  <section class="block"><div class="wrap two">
+    <div><h2 data-stitch>Stitched all over again</h2><canvas id="twice" width="800" height="800" role="img" aria-label="The canvas with only the sections that had to be stitched again in colour"></canvas></div>
+    <div>
+      <p>Not every finished section makes it to Bournemouth. One was lost in the post, one was stitched from the wrong pattern, and often we lost touch with the person who had it. When that happens, someone has to stitch all 10,000 stitches again.</p>
+      <p>So far that’s happened to <b id="lost">32</b> sections. Volunteers have already finished <b id="redone">26</b> of them again, which is around <span id="extra">2,600</span> extra hours of work.<span id="left2"> The other <b id="todo">6</b> are the last sections we need.</span></p>
+      <h3>Finished again</h3><p class="refs" id="redonel"></p>
+      <h3 id="todoh">Still to be finished again</h3><p class="refs" id="todol"></p>
+    </div>
+  </div></section>
+
+  <section class="block"><div class="wrap two">
+    <h2 data-stitch>Questions</h2>
+    <div>
+      <details><summary>Which version of the canvas are you stitching?</summary><p>The canvas as it was the moment it changed to only allow white pixels. We thought about stitching The Final Clean, but decided against it for several reasons.</p></details>
+      <details><summary>When will it be finished?</summary><p>It’s hard to say. Stitchers post their finished sections to Bournemouth, UK, where they’re all being kept together. Once nearly all the stitching is done, we’re planning an assembly event, likely in London, UK, where volunteers will hand-sew the sections into one giant canvas.</p></details>
+      <details><summary>What happens to it then?</summary><p>We plan to donate it to a museum or give it to Reddit, and we’d like to hold a fundraising event to celebrate.</p></details>
+      <details><summary>I’m a stitcher. Can you change or remove my name?</summary><p>Yes. <a data-contact>Contact us</a> with your section and what you’d like shown. You can also write to xstitchrplace@gmail.com.</p></details>
+    </div>
+  </div></section>
+</main>
+
+<main id="v-canvas" hidden><div class="wrap explore">
+  <div class="map">
+    <div class="scroller" id="scroller"><div class="sheet"><div class="corner"></div><div class="cols" id="cols" aria-hidden="true"></div><div class="rows" id="rows" aria-hidden="true"></div><div class="inner"><canvas id="big" width="2000" height="2000"></canvas><div class="cells" id="cells" role="group" aria-label="The 400 sections. Use the arrow keys to move."></div></div></div></div>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom"><button data-z="1" aria-pressed="true">1×</button><button data-z="2" aria-pressed="false">2×</button><button data-z="4" aria-pressed="false">4×</button><output id="hover"></output></div>
+  </div>
+  <div class="side">
+    <h1 data-stitch>The canvas</h1>
+    <p>Pick any section to see it being stitched. Drag the slider to go back in time. Sections with a bright border changed that month. Arrival dates are approximate.</p>
+    <p class="when" id="when" data-stitch></p>
+    <p class="tints"><i class="fin"></i><span id="nfin"></span><b id="pfin"></b><i class="arr"></i><span id="narr"></span><b id="parr"></b></p>
+    <div class="bars" id="bars" aria-hidden="true"></div>
+    <input type="range" id="time" min="0" step="1" aria-label="Month">
+    <div class="ends"><span>April 2022</span><span>Today</span></div>
+    <button class="btn" id="play" style="margin-top:16px">Play from the start</button>
+    <form class="go" id="go"><label for="jump">Go to a section</label><input id="jump" placeholder="G08" maxlength="4" autocomplete="off"><button class="btn">Open</button></form>
+    <p class="note" id="gomsg" role="status"></p>
+  </div>
+</div></main>
+
+<footer><div class="wrap"><p>xstitchrplace@gmail.com</p><p><a href="https://www.reddit.com/r/rplaceCrossStitch/">r/rplaceCrossStitch</a></p><p><a data-contact>Change or remove my name</a></p><p>Last updated <span id="updated"></span></p></div></footer>
+
+<dialog id="sec" tabindex="-1" aria-labelledby="ref">
+  <div class="view">
+    <div class="slides" id="slides" tabindex="0" aria-label="Progress photos"></div>
+    <div class="bar"><button id="prev" aria-label="Earlier photo">‹</button><p id="cap" aria-live="polite"></p><button id="next" aria-label="Later photo">›</button></div>
+    <div class="strip" id="strip"></div>
+  </div>
+  <div class="info">
+    <div class="top"><span class="ref" id="ref" data-stitch></span><button class="x" id="close" aria-label="Close section">×</button></div>
+    <h2 id="name"></h2>
+    <dl id="facts"></dl>
+    <div class="near" role="group" aria-label="This section and its neighbours"><canvas id="near" width="300" height="300"></canvas><div id="nearb"></div></div>
+    <h3 id="flossh" data-stitch></h3>
+    <div class="floss" id="floss" aria-hidden="true"></div>
+    <table class="key"><thead><tr><th>Thread</th><th>Colour</th><th>Stitches</th></tr></thead><tbody id="key"></tbody></table>
+    <button class="more" id="more" type="button"></button>
+    <p class="note" style="margin-top:20px">Is this yours? <a data-contact>Change or remove your name</a> at xstitchrplace@gmail.com.</p>
+  </div>
+</dialog>
+
+<script src="data.js"></script>
+<script src="pattern.js"></script>
+<script src="photos.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,85 @@
+/* The look: aida fabric and stitching, on a cross stitch chart's grid. Layout lives in style.css. */
+body{
+  --font:"Karla",Arial,sans-serif; --paper:#fcfcfa; --soft:#eeeeea; --line:#cfcfc8;
+  --weave:5px;                               /* one square of fabric */
+  --cell:5px;                                /* one stitch of a heading */
+  --thread:#1d1d1d #000 #6a6a6a;             /* thread, its shadow, its shine */
+  --hole:#cfcfc6;
+  --aida:radial-gradient(circle at 0 0,var(--hole) 0 .7px,transparent 1.15px),radial-gradient(circle at 100% 0,var(--hole) 0 .7px,transparent 1.15px),radial-gradient(circle at 0 100%,var(--hole) 0 .7px,transparent 1.15px),radial-gradient(circle at 100% 100%,var(--hole) 0 .7px,transparent 1.15px);
+  font-size:18px;
+}
+body,dialog,.hero .wrap>div,.pic{background:var(--aida) 0 0/var(--weave) var(--weave) var(--paper)}
+
+/* the orange chart grid: 12px squares, heavy line every 10 */
+header,.hero,footer,.top{--y:0px;background:
+  linear-gradient(#0005 2px,transparent 2px) 0 calc(var(--y) - 1px)/120px 120px,linear-gradient(90deg,#0005 2px,transparent 2px) -1px 0/120px 120px,
+  linear-gradient(#0002 1px,transparent 1px) 0 var(--y)/12px 12px,linear-gradient(90deg,#0002 1px,transparent 1px) 0 0/12px 12px,var(--accent)}
+.hero{--y:-72px}
+
+/* stitched headings */
+[data-stitch]{line-height:0}
+[data-stitch] canvas{max-width:none}
+h2{--cell:3.33px}.when{--cell:2.5px}
+.hero h1,.when{--thread:#e65d29 #a93a10 #ffa57c}
+#flossh{--cell:2.5px}
+
+/* header */
+header{height:72px;position:relative;z-index:1}
+header .wrap{height:100%}
+header :is(b a,nav a){background:var(--accent);padding-inline:8px;margin-inline:-8px;min-height:36px}
+header nav{gap:28px}
+header::after{content:"";position:absolute;inset:auto 0 4px;border-bottom:2px dashed #fff}
+
+/* patches sewn on to the cover */
+.hero .wrap>div{padding:clamp(20px,2.6vw,36px)}
+.pic{padding:14px}
+.hero .wrap>div,.pic{position:relative;box-shadow:0 2px 0 #a93a10,0 4px 8px #0005}
+.hero .wrap>div::after,.pic::after{content:"";position:absolute;inset:5px;border:2px dashed var(--accent);pointer-events:none}
+.pic{padding:18px}
+
+/* buttons */
+.btn{background:var(--accent);color:#000;position:relative;min-height:52px;padding-inline:24px;box-shadow:0 1px 0 #a93a10,0 2px 3px #0004}
+.btn::after{content:"";position:absolute;inset:5px;border:1.5px dashed #fff;pointer-events:none}
+.btn:hover{background:#f0703d}
+
+/* running stitch separators */
+.block+.block{border-top:3px dashed #1d1d1d}
+details{border-bottom:2px dashed #8b8b84}
+.story li{border-left:3px dashed var(--accent)}
+.story li::before{background:linear-gradient(45deg,transparent 38%,#e65d29 38% 62%,transparent 62%),linear-gradient(-45deg,transparent 38%,#a93a10 38% 62%,transparent 62%),var(--paper)}
+footer{color:#000}
+footer .wrap>p{background:var(--accent);padding:2px 8px}
+
+/* canvas page: chart rulers and centre arrows */
+.cols span,.rows span{border:0 solid #000}
+.cols span{border-left-width:1px}.rows span{border-top-width:1px}
+.corner,.cols,.rows{background:#fff}
+.scroller{outline:3px solid #000;background:#fff}
+.map{padding:16px 0 0 16px}
+.map::before,.map::after{content:"";position:absolute;border:7px solid transparent}
+.map::before{border-top:10px solid #000;top:0;left:calc(50% + 13px)}
+.map::after{border-left:10px solid #000;left:0;top:calc((100% - 38px)/2 + 13px)}
+
+/* one section */
+.view{border-right:3px solid #000}
+.bar,.strip{background:none}
+.bar{border-top:2px dashed #8b8b84}
+.strip span{border-inline:2px dashed var(--accent)}
+.top{margin:-16px -24px 0;padding:16px 24px;border-bottom:3px solid #000}
+.ref{background:var(--accent);padding:6px 8px 0;margin-left:-8px;min-height:76px}
+.near{margin-top:4px}
+#flossh{border-top:3px solid #000;padding-top:14px;margin:24px 0 10px}
+.floss{outline:2px solid #000}
+.key td{border-color:#000}
+.key b{box-shadow:inset 0 0 0 1px #000}
+
+@media(max-width:820px){
+  body{--weave:4px;--cell:4px}
+  h2{--cell:3px}
+  header{height:96px}
+  .hero{--y:-96px}
+  header .wrap{align-content:center}
+  header b{width:100%}
+  .top{margin:-16px -16px 0;padding:16px}
+  .view{border-right:0;border-bottom:3px solid #000}
+}
