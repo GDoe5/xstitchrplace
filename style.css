@@ -84,6 +84,7 @@ footer p{margin:0}
 .when{font-size:clamp(28px,3.2vw,42px);font-weight:700;line-height:1.1;margin:28px 0 0;letter-spacing:-.015em}
 .tints{display:grid;grid-template-columns:18px auto 1fr;gap:4px 10px;align-items:center;margin:12px 0 16px;white-space:nowrap}
 .tints i{width:18px;height:18px;background:#2f9e57}.tints .arr{background:#7b35b8}
+@media (min-width:700px) and (max-width:1080px){.tints{font-size:15px;gap:4px 8px}}
 .bars{display:flex;align-items:flex-end;height:90px;margin-inline:11px;gap:1px}
 .bars i{flex:1;background:var(--line);min-height:1px;opacity:.25}
 .bars i.on,.bars i.now{opacity:1}.bars i.now{outline:2px solid var(--ink)}

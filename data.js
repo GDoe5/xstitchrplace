@@ -1,7 +1,7 @@
 // Made by update_site.gs from the master database and the photos in Drive. One line per section.
 // n name, f features, s status, d finished, r marked received (approximate), x 1 if a finished version had to be stitched again,
 // c credit (r: reddit, d: discord), w second stitcher if shared (blank = anonymous), p photos [file name, label, date added, 1 if that version was lost in the post]
-const INFO={"signups":494,"stitchers":261,"received":382,"countries":21,"updated":"2026-12-31"};
+const INFO={"signups":494,"stitchers":260,"received":382,"countries":21,"updated":"2026-12-31"};
 const SECTIONS={
 A01:{"s":"Received","n":"Please wait","f":"Runescape, Eve, Muse, Dominican Republic","d":"2024-10-05","r":"2024-10-04","c":":gdoe5","w":"","p":[["A01-1","1","2024-09-08"],["A01-2","2","2024-09-08"],["A01-3","3","2024-10-03"],["A01-final","final","2024-10-12"]]},
 B01:{"s":"Received","n":"Gnomechild","f":"Minecraft/ runescape","d":"2024-07-06","r":"2024-08-01","c":"r:pdsheep","p":[["B01-1","1","2024-01-18"],["B01-2","2","2024-01-31"]]},

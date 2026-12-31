@@ -57,7 +57,7 @@ const now=new Date(),start=new Date(2022,3,9);
 let mo=(now.getFullYear()-2022)*12+now.getMonth()-3-(now.getDate()<start.getDate()?1:0);
 $('age').textContent=`${Math.floor(mo/12)} years${mo%12?` and ${mo%12} month${mo%12>1?'s':''}`:''}`;
 $('left').textContent=`${done.length} sections are finished`;
-$('people').textContent=`${INFO.signups} people have signed up along the way. Today ${INFO.stitchers} stitchers in ${INFO.countries} countries hold the sections, and some have stitched ten or more. ${INFO.received} finished sections are already together in Bournemouth, UK.`;
+$('people').textContent=`${INFO.signups} people have signed up along the way. Today ${INFO.stitchers} stitchers in ${INFO.countries} countries have completed stitching, and some have stitched ten or more. ${INFO.received} finished sections have been collected in one place, waiting for assembly.`;
 const sec=s=>{const a=el('a',{href:'#'+s.toLowerCase(),textContent:'section '+s});return a};
 const came=ids.filter(s=>SECTIONS[s].r).sort((a,b)=>SECTIONS[a].r<SECTIONS[b].r?-1:1);
 const nth=n=>[fmt(SECTIONS[done[n-1]].d),[`${n} sections finished. Number ${n} was `,sec(done[n-1]),'.'],SECTIONS[done[n-1]].d];
@@ -98,9 +98,9 @@ function show(i){
   [...$('bars').children].forEach((b,j)=>b.className=j===i?'now':j<i?'on':'');
   const name=fmt(m+'-01',{month:'long',year:'numeric'});
   setTitle($('when'),i===end?'Today':name);
-  const plus=n=>i<end&&n?`+${n} this month`:'';
-  $('nfin').textContent=`${count('d')} finished`;$('narr').textContent=`${count('r')} in Bournemouth`;$('pfin').textContent=plus(fin[i]);$('parr').textContent=plus(arr[i]);
-  $('time').setAttribute('aria-valuetext',`${name}, ${count('d')} finished, ${count('r')} in Bournemouth`);
+  const plus=n=>i<end&&n?`+${n}`:'';
+  $('nfin').textContent=`${count('d')} finished`;$('narr').textContent=`${count('r')} received for assembly`;$('pfin').textContent=plus(fin[i]);$('parr').textContent=plus(arr[i]);
+  $('time').setAttribute('aria-valuetext',`${name}, ${count('d')} finished, ${count('r')} received for assembly`);
 }
 let timer;
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play from the start'};
@@ -123,7 +123,7 @@ $('go').onsubmit=e=>{e.preventDefault();const m=$('jump').value.trim().toUpperCa
   if(SECTIONS[s]){$('gomsg').textContent='';location.hash=s.toLowerCase()}else $('gomsg').textContent='Sections run from A01 to T20. Try something like G08.'};
 
 // ---- one section ----
-const status={Received:'Finished, and safely in Bournemouth',Complete:'Finished, with the stitcher','To be sent':'Finished, ready to post',Sent:'Finished, in the post','In progress':'Being stitched now',Allocated:'Has a stitcher, not started',Unallocated:'Needs a stitcher','To reallocate':'Needs a stitcher'};
+const status={Received:'Finished and received for assembly',Complete:'Finished, with the stitcher','To be sent':'Finished, ready to post',Sent:'Finished, in the post','In progress':'Being stitched now',Allocated:'Has a stitcher, not started',Unallocated:'Needs a stitcher','To reallocate':'Needs a stitcher'};
 let photos=[],at=0,open='',note='';
 const SIGNS=[...'●■▲◆★+×♥♣♠▼◄►○□△◇☆/\\=−|~ZNSLTHVU'],dark=h=>parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4),16)*.11<130;
 function pattern(s){// the section as a chart: gridlines every 10 stitches, and one symbol per thread
@@ -190,15 +190,16 @@ $('more').onclick=()=>{for(const r of $('key').children)r.hidden=false;$('more')
 $('close').onclick=()=>$('sec').close();
 $('sec').onclick=e=>{if(e.target===$('sec'))$('sec').close()};
 $('sec').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1}[e.key];if(d&&photos[at+d]){e.preventDefault();to(at+d)}};
-$('sec').onclose=()=>{const s=open;open='';if(s){location.hash='canvas';for(const b of $('cells').children)b.tabIndex=-1;cells[s].tabIndex=0;cells[s].focus({preventScroll:true})}};
+$('sec').onclose=()=>{const s=open;open='';closed=!!s;if(s&&view==='home')location.hash='home';else if(s){location.hash='canvas';for(const b of $('cells').children)b.tabIndex=-1;cells[s].tabIndex=0;cells[s].focus({preventScroll:true})}};
 
 // ---- moving between views ----
+let view='',closed=false;// the page behind an open section, which is where closing it goes back to
 function route(){
-  const h=location.hash.slice(1),s=h.toUpperCase(),isS=!!SECTIONS[s],canvas=isS||h==='canvas';
+  const h=location.hash.slice(1),s=h.toUpperCase(),isS=!!SECTIONS[s],back=$('sec').open;if(!isS)view=h==='canvas'?'canvas':'home';else view||='canvas';const canvas=view==='canvas';
   $('v-home').hidden=canvas;$('v-canvas').hidden=!canvas;
   document.querySelectorAll('nav a').forEach(a=>a.hash===(canvas?'#canvas':'#home')?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   titles();
-  if(isS)openSection(s);else{if($('sec').open){open='';$('sec').close()}if(!canvas)stop();if(!canvas||!history.state?.k)scrollTo(0,0)}
+  if(isS)openSection(s);else{if($('sec').open){open='';$('sec').close()}if(!canvas)stop();if(!back&&!closed)scrollTo(0,0);closed=false}
 }
 addEventListener('hashchange',route);
 let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;titles()}});
