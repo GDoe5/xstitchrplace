@@ -62,23 +62,24 @@ footer p{margin:0}
 .explore{display:grid;grid-template-columns:minmax(0,min(66%,100dvh - 160px)) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding-block:20px 40px;align-items:start}
 .map{position:relative}
 .scroller{overflow:auto;aspect-ratio:1;background:var(--soft);outline:1px solid var(--line);overscroll-behavior:contain}
-.sheet{--r:24px;display:grid;grid-template:var(--r) 1fr/var(--r) 1fr;width:100%;aspect-ratio:1}
+.sheet{--r:24px;display:grid;grid-template:var(--r) 1fr/var(--r) 1fr;width:calc(var(--z,1)*100%);aspect-ratio:1}
 .corner,.cols,.rows{position:sticky;background:var(--paper);z-index:2;display:flex;font-size:13px;line-height:1;font-weight:600}
 .corner{top:0;left:0;z-index:3}.cols{top:0}.rows{left:0;flex-direction:column}
 .cols span,.rows span{flex:1;display:grid;place-items:center}
 .cols .on,.rows .on{background:var(--accent)}
 .inner{position:relative}
 .inner canvas{width:100%;height:100%}
-.z2 .sheet{width:200%}.z4 .sheet{width:400%}
-.z2{--b:5px}.z4{--b:8px}
-.z4 canvas{image-rendering:pixelated}
+.scroller{touch-action:pan-x pan-y}.scroller:not(.in){overscroll-behavior:auto}
+.deep canvas{image-rendering:pixelated}
 .cells{position:absolute;inset:0;display:grid;grid-template:repeat(20,1fr)/repeat(20,1fr)}
 .cells button{border:0;padding:0;margin:0;background:none;cursor:zoom-in}
 .cells button.new{--c:#0b7a36;box-shadow:inset 0 0 0 var(--b,3px) var(--c),0 0 0 1px #fff;z-index:1;position:relative}.cells button.arr{--c:#6a16b3}.cells button.lost{--c:#e65d29}
 .cells button:hover,.cells button:focus-visible{outline:3px solid var(--accent);outline-offset:0;box-shadow:0 0 0 5px #fff;z-index:1;position:relative}
+.cells [data-pick]{outline:3px solid var(--ink);box-shadow:0 0 0 5px #fff;z-index:2;position:relative}
+@media(hover:none){.cells button:not([data-pick],.new):hover{outline:0;box-shadow:none}}
 .zoom{display:flex;gap:0;margin-top:10px;align-items:center;flex-wrap:wrap}
-.zoom button{min-width:52px;min-height:44px;background:var(--paper);border:1px solid var(--ink);margin-right:-1px;cursor:pointer}
-.zoom button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.zoom [data-z]{min-width:52px;min-height:44px;background:var(--paper);border:1px solid var(--ink);margin-right:-1px;cursor:pointer}
+.zoom [aria-pressed=true]{background:var(--ink);color:var(--paper)}
 .zoom output{margin-left:18px;font-weight:600}
 .side h1{font-size:clamp(28px,3vw,40px);margin-bottom:.35em}
 .when{font-size:clamp(28px,3.2vw,42px);font-weight:700;line-height:1.1;margin:28px 0 0;letter-spacing:-.015em}
@@ -150,7 +151,29 @@ dialog::backdrop{background:rgb(0 0 0/.72)}
   dialog[open]{display:block;overflow-y:auto}
   .slides{aspect-ratio:1;max-height:80dvh}
   dialog{--h:100dvh}
-  .info{overflow:visible;padding:16px 16px 40px}
-  .top{position:relative}
-  .x{position:fixed;top:10px;right:10px;z-index:3}
+
+  /* canvas: month, play and slider straight after the map, so you can see both at once */
+  .explore{padding-block:8px 32px;gap:8px}
+  .zoom{flex-wrap:nowrap}.zoom [data-z]{min-width:44px}
+  .zoom output{flex:1;margin-inline:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .zoom .btn{min-height:44px;padding:0 16px}
+  .side{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .side>*{grid-column:1/-1;order:5}
+  .side>.when{grid-column:1;order:1;margin:0}
+  .side>#play{grid-column:2;order:1;margin:0!important;min-height:44px;min-width:92px;justify-content:center}
+  .side>.bars{order:2;height:36px;margin-top:6px}.side>#time{order:3}.side>.ends{order:4}
+  .side>h1{margin-top:22px}
+
+  /* one section: its name stays at the top */
+  dialog[open]{display:flex;flex-direction:column}
+  .view{flex:none}
+  .info{display:contents}
+  .info>*{flex:none;margin-inline:16px!important}
+  .info>.key{width:calc(100% - 32px)}
+  .info>.near{width:min(100% - 32px,264px)}
+  .info>.top{order:-1;position:sticky;top:0;z-index:4;margin:0!important;padding:5px 8px 5px 16px}
+  .info>:last-child{padding-bottom:32px}
+
+  .hero .wrap>div .pic{padding:0;margin:0 0 20px;box-shadow:none;border:2px solid var(--ink)}
+  .hero .wrap>div .pic::after{display:none}
 }

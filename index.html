@@ -23,7 +23,7 @@
       <p>It’s split into 400 sections, stitched by hand by volunteers around the world. We’ve been going for <span id="age">over four years</span>, and <span id="left">nearly every section</span>.</p>
       <a class="btn" href="#canvas">Explore the canvas</a>
     </div>
-    <a class="pic" href="#canvas" aria-label="Explore the canvas"><canvas id="mini" width="1000" height="1000"></canvas></a>
+    <a class="pic" id="pic" href="#canvas" aria-label="Explore the canvas"><canvas id="mini" width="1000" height="1000"></canvas></a>
   </div></section>
 
   <section class="block"><div class="wrap two">
@@ -64,7 +64,7 @@
 <main id="v-canvas" hidden><div class="wrap explore">
   <div class="map">
     <div class="scroller" id="scroller"><div class="sheet"><div class="corner"></div><div class="cols" id="cols" aria-hidden="true"></div><div class="rows" id="rows" aria-hidden="true"></div><div class="inner"><canvas id="big" width="2000" height="2000"></canvas><div class="cells" id="cells" role="group" aria-label="The 400 sections. Use the arrow keys to move."></div></div></div></div>
-    <div class="zoom" id="zoom" role="group" aria-label="Zoom"><button data-z="1" aria-pressed="true">1×</button><button data-z="2" aria-pressed="false">2×</button><button data-z="4" aria-pressed="false">4×</button><output id="hover"></output></div>
+    <div class="zoom" id="zoom" role="group" aria-label="Zoom"><button data-z="1" aria-pressed="true">1×</button><button data-z="2" aria-pressed="false">2×</button><button data-z="4" aria-pressed="false">4×</button><output id="hover"></output><button type="button" class="btn" id="open" hidden>Open</button></div>
   </div>
   <div class="side">
     <h1 data-stitch>The canvas</h1>

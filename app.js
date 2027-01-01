@@ -4,7 +4,7 @@ const CONTACT_URL='mailto:xstitchrplace@gmail.com?subject=My%20name%20on%20the%2
 const STORED=new Set(Array.isArray(LOCAL)?LOCAL:Object.values(LOCAL)),have=n=>STORED.has(n); // photos kept in this site
 const photoURL=(n,w)=>`${w>200?'photos':'thumbs'}/${n}.webp`;
 
-const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)');
+const $=i=>document.getElementById(i),calm=matchMedia('(prefers-reduced-motion:reduce)'),phone=matchMedia('(max-width:820px)'),touch=matchMedia('(hover:none)');
 const L='ABCDEFGHIJKLMNOPQRST',ids=[];
 for(let y=1;y<=20;y++)for(const x of L)ids.push(x+String(y).padStart(2,'0'));
 const xy=s=>[L.indexOf(s[0]),+s.slice(1)-1];
@@ -100,22 +100,42 @@ function show(i){
   $('time').setAttribute('aria-valuetext',`${name}, ${ng} allocated, ${nf} finished, ${na} received for assembly, ${nl} had to start over`);
 }
 let timer;
-const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play from the start'};
+const stop=()=>{clearInterval(timer);timer=0;$('play').textContent=phone.matches?'Play':'Play from the start'};
 $('time').oninput=e=>{stop();show(+e.target.value)};
 $('play').onclick=()=>{
   if(timer)return stop();
   $('play').textContent='Stop';let i=0;$('time').value=0;show(0);
   timer=setInterval(()=>{$('time').value=++i;show(i);if(i>=end)stop()},calm.matches?600:160);
 };
-const label=e=>{const s=e.target.dataset?.s;if(s)$('hover').textContent=s+(SECTIONS[s].n?': '+SECTIONS[s].n:'');mark(s)};
+const named=s=>s+(SECTIONS[s].n?': '+SECTIONS[s].n:'');
+let pick='',finger=false;// with a finger, small squares are chosen first and opened second
+const rest=()=>{$('hover').textContent=pick?named(pick):touch.matches?'Tap a square':'';mark(pick)};
+const choose=s=>{cells[pick]?.removeAttribute('data-pick');pick=s;if(s)cells[s].setAttribute('data-pick','');$('open').hidden=!s;rest()};
+const label=e=>{const s=e.target.dataset?.s;if(s&&!finger)$('hover').textContent=named(s);if(!finger)mark(s)};
+$('cells').addEventListener('pointerdown',e=>finger=e.pointerType==='touch');
 $('cells').onpointerover=label;$('cells').addEventListener('focusin',label);
-$('cells').onpointerleave=()=>{$('hover').textContent='';mark()};
-$('cells').onclick=e=>{const s=e.target.dataset.s;if(s)location.hash=s.toLowerCase()};
+$('cells').onpointerleave=rest;
+$('cells').onclick=e=>{const s=e.target.dataset.s;if(!s)return;
+  if(finger&&s!==pick&&e.target.offsetWidth<40)choose(s);else location.hash=s.toLowerCase();finger=false};
+$('open').onclick=()=>location.hash=pick.toLowerCase();
+touch.addEventListener('change',rest);rest();
 $('cells').onkeydown=e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-20,ArrowDown:20}[e.key],i=ids.indexOf(e.target.dataset.s);
   if(!d||!ids[i+d])return;e.preventDefault();e.target.tabIndex=-1;const b=cells[ids[i+d]];b.tabIndex=0;b.focus()};
-$('zoom').onclick=e=>{const z=+e.target.dataset.z;if(!z)return;const c=$('scroller'),w=c.scrollWidth,fx=(c.scrollLeft+c.clientWidth/2)/w,fy=(c.scrollTop+c.clientHeight/2)/w;
-  c.className='scroller z'+z;c.scrollLeft=fx*c.scrollWidth-c.clientWidth/2;c.scrollTop=fy*c.scrollWidth-c.clientHeight/2;
-  $('zoom').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===e.target))};
+let zoom=1;
+function setZoom(z,x,y){// keeps whatever is at x, y in place
+  const c=$('scroller'),q=c.getBoundingClientRect(),k=$('rows').offsetWidth,w=c.scrollWidth-k;x=x==null?q.width/2:x-q.left;y=y==null?q.height/2:y-q.top;x-=k;y-=k;// the rulers don't grow
+  const fx=(c.scrollLeft+x)/w,fy=(c.scrollTop+y)/w;zoom=Math.min(6,Math.max(1,z));
+  c.style.setProperty('--z',zoom);c.style.setProperty('--b',(zoom>3?8:zoom>1.5?5:3)+'px');c.classList.toggle('deep',zoom>3);c.classList.toggle('in',zoom>1);
+  c.scrollLeft=fx*(c.scrollWidth-k)-x;c.scrollTop=fy*(c.scrollWidth-k)-y;
+  $('zoom').querySelectorAll('[data-z]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.z===zoom));
+}
+$('zoom').addEventListener('click',e=>{const z=+e.target.dataset.z;if(z)setZoom(z)});
+{// pinch
+  const c=$('scroller'),gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);let from;
+  c.addEventListener('touchstart',e=>{from=e.touches.length===2?{d:gap(e.touches),z:zoom}:null},{passive:true});
+  c.addEventListener('touchmove',e=>{const t=e.touches;if(!from||t.length!==2)return;e.preventDefault();setZoom(from.z*gap(t)/from.d,(t[0].clientX+t[1].clientX)/2,(t[0].clientY+t[1].clientY)/2)},{passive:false});
+  c.addEventListener('touchend',()=>from=null);
+}
 $('go').onsubmit=e=>{e.preventDefault();const m=$('jump').value.trim().toUpperCase().match(/^([A-T])\s*0?(\d{1,2})$/),s=m&&m[1]+m[2].padStart(2,'0');
   if(SECTIONS[s]){$('gomsg').textContent='';location.hash=s.toLowerCase()}else $('gomsg').textContent='Sections run from A01 to T20. Try something like G08.'};
 
@@ -218,6 +238,9 @@ function route(){
 }
 addEventListener('hashchange',route);
 let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;titles()}});
+// on a phone, the picture sits right under the title
+const settle=()=>{const p=$('pic');phone.matches?document.querySelector('.hero h1').after(p):document.querySelector('.hero .wrap').append(p);if(!timer)stop();titles()};
+phone.addEventListener('change',settle);settle();
 document.fonts?.ready.then(()=>titles());
 art.onload=()=>{draw($('mini'),s=>SECTIONS[s].d);draw($('twice'),s=>SECTIONS[s].h);show(+$('time').value);route()};
 // Opened straight from a folder, browsers won't let a page read the pixels of an image file, so use the copy inside canvas.js.
