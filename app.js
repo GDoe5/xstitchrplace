@@ -41,14 +41,15 @@ const titles=()=>document.querySelectorAll('[data-stitch]').forEach(e=>{if(e.off
 // ---- drawing ----
 const art=new Image(),done=ids.filter(s=>SECTIONS[s].d).sort((a,b)=>SECTIONS[a].d<SECTIONS[b].d?-1:1);
 const weave=(()=>{const c=el('canvas',{width:10,height:10}),g=c.getContext('2d');g.fillStyle='#f6f6f3';g.fillRect(0,0,10,10);g.fillStyle='#dcdcd6';g.fillRect(0,0,3,3);return c})();
-const FINISHED='#2f9e57',ARRIVED='#7b35b8';
-function draw(cv,isOn,tint){// tint: optional, gives the colour to wash a section with
+const FINISHED='#2f9e57',ARRIVED='#7b35b8',ALLOCATED='#f2c12e',RESTART='#e65d29';
+function draw(cv,isOn,tint,given){// tint: optional, gives the colour to wash a section with
   const g=cv.getContext('2d'),k=cv.width/20;
   g.imageSmoothingEnabled=cv.width<2000;
   g.fillStyle=g.createPattern(weave,'repeat');g.fillRect(0,0,cv.width,cv.width);
   g.globalAlpha=.16;g.drawImage(art,0,0,cv.width,cv.width);g.globalAlpha=1;
   for(const s of ids)if(isOn(s)){const[x,y]=xy(s);g.drawImage(art,x*100,y*100,100,100,x*k,y*k,k,k);
     const wash=tint?.(s);if(wash){g.fillStyle=wash;g.globalAlpha=.42;g.fillRect(x*k,y*k,k,k);g.globalAlpha=1}}
+  else if(given?.(s)){const[x,y]=xy(s);g.fillStyle=ALLOCATED;g.globalAlpha=.58;g.fillRect(x*k,y*k,k,k);g.globalAlpha=1}
   g.fillStyle='#000';for(let i=0;i<=20;i++){const w=(i%5?1:3)*cv.width/1000,p=Math.min(i*k,cv.width-w);g.globalAlpha=i%5?.45:.9;g.fillRect(p,0,w,cv.width);g.fillRect(0,p,cv.width,w)}g.globalAlpha=1;
 }
 
@@ -58,22 +59,13 @@ let mo=(now.getFullYear()-2022)*12+now.getMonth()-3-(now.getDate()<start.getDate
 $('age').textContent=`${Math.floor(mo/12)} years${mo%12?` and ${mo%12} month${mo%12>1?'s':''}`:''}`;
 $('left').textContent=`${done.length} sections are finished`;
 $('people').textContent=`${INFO.signups} people have signed up along the way. Today ${INFO.stitchers} stitchers in ${INFO.countries} countries have completed stitching, and some have stitched ten or more. ${INFO.received} finished sections have been collected in one place, waiting for assembly.`;
-const sec=s=>{const a=el('a',{href:'#'+s.toLowerCase(),textContent:'section '+s});return a};
-const came=ids.filter(s=>SECTIONS[s].r).sort((a,b)=>SECTIONS[a].r<SECTIONS[b].r?-1:1);
-const nth=n=>[fmt(SECTIONS[done[n-1]].d),[`${n} sections finished. Number ${n} was `,sec(done[n-1]),'.'],SECTIONS[done[n-1]].d];
-const last=done.at(-1);
-[['April 2022',['r/place ends, and the project starts within days. Sign-ups open on 24 April.']],
- [fmt(SECTIONS[done[0]].d),['The first section is finished: ',sec(done[0]),'.']],
- ...[nth(100),nth(200),nth(300),['January 2024',['The first finished sections arrive in Bournemouth: ',sec(came[0]),' and ',sec(came[1]),'.'],'2024-01-15'],
-  ['September 2024',['Eight sections that had been finished, but never arrived, go back out to be stitched again. Twelve more follow in March 2025.'],'2024-09-12']].sort((a,b)=>a[2]<b[2]?-1:1),
- [fmt(SECTIONS[last].d),['The latest finish, ',sec(last),`, makes ${done.length}.`]],
- ['Next',[done.length<400?`Finish the last ${400-done.length} section${done.length<399?'s':''}, then sew all 400 together.`:'Sew all 400 sections together.']]
-].forEach(([t,k])=>$('story').append(el('li',{},el('time',{textContent:t}),el('p',{},...k))));
+STORY.forEach(([when,text])=>$('story').append(el('li',{},el('time',{textContent:when}),el('p',{},...text.map(x=>Array.isArray(x)?el('a',{textContent:x[0],href:x[1]}):x)))));
 
 // ---- stitched again ----
-const again=ids.filter(s=>SECTIONS[s].x),redone=again.filter(s=>SECTIONS[s].d),todo=again.filter(s=>!SECTIONS[s].d);
+const again=ids.filter(s=>SECTIONS[s].h),redone=again.filter(s=>SECTIONS[s].d),todo=again.filter(s=>!SECTIONS[s].d);
 $('redone').textContent=redone.length;$('todo').textContent=todo.length;$('lost').textContent=again.length;
-$('extra').textContent=(redone.length*100).toLocaleString('en-GB');
+$('extra').textContent=(redone.reduce((n,s)=>n+SECTIONS[s].h.length,0)*100).toLocaleString('en-GB');
+const thrice=redone.filter(s=>SECTIONS[s].h.length===2);if(thrice.length)$('thrice').textContent=` ${thrice.join(' and ')} ${thrice.length>1?'have':'has'} been stitched three times.`;
 if(!todo.length)$('left2').hidden=$('todoh').hidden=true;
 const links=(id,a)=>$(id).append(...a.map(s=>el('a',{href:'#'+s.toLowerCase(),textContent:s})));links('redonel',redone);links('todol',todo);
 
@@ -81,8 +73,12 @@ const links=(id,a)=>$(id).append(...a.map(s=>el('a',{href:'#'+s.toLowerCase(),te
 const months=[];
 for(let y=2022,m=3;y<now.getFullYear()||(y===now.getFullYear()&&m<=now.getMonth());m===11?(m=0,y++):m++)months.push(`${y}-${String(m+1).padStart(2,'0')}`);
 const end=months.length-1;
-const by=(k,m)=>ids.filter(s=>SECTIONS[s][k]?.startsWith(m)).length;// d: finished. r: marked as received
-const fin=months.map(m=>by('d',m)),arr=months.map(m=>by('r',m)),top=Math.max(...fin.map((n,i)=>n+arr[i]));
+const on=(t,m)=>!!t&&t.startsWith(m),till=(t,m)=>!!t&&t.slice(0,7)<=m;// did it happen in, or by the end of, this month?
+const old=s=>SECTIONS[s].h||[];// earlier versions: [finished, given up on]
+const isFin=(s,m)=>till(SECTIONS[s].d,m)||old(s).some(([a,b])=>till(a,m)&&!till(b,m)),isArr=(s,m)=>till(SECTIONS[s].r,m),isLost=(s,m)=>old(s).some(x=>till(x[1],m));
+const newFin=(s,m)=>on(SECTIONS[s].d,m)||old(s).some(x=>on(x[0],m)),newArr=(s,m)=>on(SECTIONS[s].r,m),newLost=(s,m)=>old(s).some(x=>on(x[1],m));
+const isAll=(s,m)=>!isFin(s,m)&&SECTIONS[s].a.some(([a,b])=>till(a,m)&&!till(b,m)),newAll=(s,m)=>SECTIONS[s].a.some(x=>on(x[0],m));// with a stitcher, and not finished yet
+const many=f=>months.map(m=>ids.filter(s=>f(s,m)).length),fin=many(newFin),arr=many(newArr),all=many(newAll),lost=many(newLost),top=Math.max(...fin.map((n,i)=>n+arr[i]));
 $('bars').append(...fin.map((n,i)=>{const t=n+arr[i],e=el('i');e.style.height=t/top*100+'%';if(t)e.style.background=`linear-gradient(${ARRIVED} ${arr[i]/t*100}%,${FINISHED} 0)`;return e}));
 const cells={};
 ids.forEach((s,i)=>{const b=cells[s]=el('button',{type:'button',tabIndex:i?-1:0});b.dataset.s=s;
@@ -91,16 +87,17 @@ $('cols').append(...[...L].map(c=>el('span',{textContent:c})));$('rows').append(
 const mark=s=>{const[x,y]=s?xy(s):[-1,-1];[...$('cols').children].forEach((e,i)=>e.classList.toggle('on',i===x));[...$('rows').children].forEach((e,i)=>e.classList.toggle('on',i===y))};
 $('time').max=end;$('time').value=end;
 function show(i){
-  const m=months[i],was=(s,k)=>SECTIONS[s][k]&&SECTIONS[s][k].slice(0,7)<=m,count=k=>ids.filter(s=>was(s,k)).length;
-  const now=(s,k)=>i<end&&!!SECTIONS[s][k]?.startsWith(m);// changed in the chosen month: full colour, with a border
-  if(art.complete)draw($('big'),s=>was(s,'d'),s=>now(s,'d')||now(s,'r')?'':was(s,'r')?ARRIVED:FINISHED);
-  for(const s of ids)cells[s].className=now(s,'r')?'new arr':now(s,'d')?'new fin':'';
+  const m=months[i],count=f=>ids.filter(s=>f(s,m)).length,now=(s,f)=>i<end&&f(s,m);// changed in the chosen month: full colour, with a border
+  if(art.complete)draw($('big'),s=>isFin(s,m),s=>now(s,newFin)||now(s,newArr)?'':isArr(s,m)?ARRIVED:FINISHED,s=>isAll(s,m));
+  for(const s of ids)cells[s].className=now(s,newArr)?'new arr':now(s,newLost)&&!isFin(s,m)?'new lost':now(s,newFin)?'new fin':'';
   [...$('bars').children].forEach((b,j)=>b.className=j===i?'now':j<i?'on':'');
   const name=fmt(m+'-01',{month:'long',year:'numeric'});
   setTitle($('when'),i===end?'Today':name);
   const plus=n=>i<end&&n?`+${n}`:'';
-  $('nfin').textContent=`${count('d')} finished`;$('narr').textContent=`${count('r')} received for assembly`;$('pfin').textContent=plus(fin[i]);$('parr').textContent=plus(arr[i]);
-  $('time').setAttribute('aria-valuetext',`${name}, ${count('d')} finished, ${count('r')} received for assembly`);
+  const nf=count(isFin),na=count(isArr),nl=count(isLost),ng=count(isAll);
+  $('nall').textContent=`${ng} allocated`;$('pall').textContent=plus(all[i]);$('nfin').textContent=`${nf} finished`;$('narr').textContent=`${na} received for assembly`;$('nlost').textContent=`${nl} had to start over`;
+  $('pfin').textContent=plus(fin[i]);$('parr').textContent=plus(arr[i]);$('plost').textContent=plus(lost[i]);
+  $('time').setAttribute('aria-valuetext',`${name}, ${ng} allocated, ${nf} finished, ${na} received for assembly, ${nl} had to start over`);
 }
 let timer;
 const stop=()=>{clearInterval(timer);timer=0;$('play').textContent='Play from the start'};
@@ -123,6 +120,23 @@ $('go').onsubmit=e=>{e.preventDefault();const m=$('jump').value.trim().toUpperCa
   if(SECTIONS[s]){$('gomsg').textContent='';location.hash=s.toLowerCase()}else $('gomsg').textContent='Sections run from A01 to T20. Try something like G08.'};
 
 // ---- one section ----
+const my=t=>fmt(t,{month:'short',year:'numeric'}),dmy=t=>fmt(t,{day:'numeric',month:'short',year:'numeric'});
+function timeline(s){// a strip of months, then what happened and when
+  const o=SECTIONS[s],ev=[],add=(t,c,text,label,n=1)=>ev.push([t,n,c,text,label||my(t)]),gone=old(s).map(x=>x[1]),again=t=>{const i=gone.findIndex(g=>on(g,t.slice(0,7)));return i>=0&&!!gone.splice(i,1)};// each restart is mentioned once
+  o.a.forEach(([from,to],i)=>{
+    const p=o.a[i-1],when=my(from);
+    if(!p)add(from,'all','Allocated',when);
+    else{const x=again(p[1]);if((day(from)-day(p[1]))/864e5<32)add(from,x?'lost':'all',x?'Started over with a new stitcher':'Reallocated',when);
+      else{add(p[1],x?'lost':'none',x?'Had to start over':'Unallocated');add(from,'all','Reallocated',when)}}
+    if(to&&!o.a[i+1]){const x=again(to);add(to,x?'lost':'none',x?'Had to start over':'Unallocated')}
+  });
+  old(s).forEach(([f,g])=>{add(f,'fin','Finished',dmy(f),2);if(!o.a.some(x=>x[1]===g))add(g,'lost','Had to start over')});
+  if(o.d)add(o.d,'fin','Finished',dmy(o.d),2);
+  if(o.r)add(o.r<o.d?o.d:o.r,'arr','Received for assembly','',3);
+  ev.sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:a[1]-b[1]);
+  $('strip2').replaceChildren(...months.map(m=>el('i',{className:newLost(s,m)?'lost':isArr(s,m)?'arr':isFin(s,m)?'fin':isAll(s,m)?'all':'none'})));
+  $('events').replaceChildren(...ev.map(([,,c,text,label])=>el('li',{},el('i',{className:c}),el('time',{textContent:label}),el('span',{textContent:text}))));
+}
 const status={Received:'Finished and received for assembly',Complete:'Finished, with the stitcher','To be sent':'Finished, ready to post',Sent:'Finished, in the post','In progress':'Being stitched now',Allocated:'Has a stitcher, not started',Unallocated:'Needs a stitcher','To reallocate':'Needs a stitcher'};
 let photos=[],at=0,open='',note='';
 const SIGNS=[...'●■▲◆★+×♥♣♠▼◄►○□△◇☆/\\=−|~ZNSLTHVU'],dark=h=>parseInt(h.slice(0,2),16)*.3+parseInt(h.slice(2,4),16)*.59+parseInt(h.slice(4),16)*.11<130;
@@ -159,8 +173,9 @@ function openSection(s){
   const o=SECTIONS[s],d=$('sec'),fresh=!d.open;open=s;stop();
 $('name').textContent=o.n||'';$('name').hidden=!o.n;
   const who=c=>c?c.replace(/^r:/,'u/').replace(/^d?:/,''):'Anonymous';
-  const rows=[['Stitched by',!o.d?'':o.w==null?who(o.c):o.c||o.w?who(o.c)+' and '+who(o.w):'Two anonymous stitchers'],['Finished',o.d?fmt(o.d):''],['Status',status[o.s]||o.s],['Arrived',o.r?'Around '+fmt(o.r,{month:'long',year:'numeric'}):''],['Stitched again',!o.x?'':o.d?'An earlier version was finished, but this section had to be started over':'It was finished once, but has to be started over'],['In the picture',o.f||'']];
+  const rows=[['Stitched by',!o.d?'':o.w==null?who(o.c):o.c||o.w?who(o.c)+' and '+who(o.w):'Two anonymous stitchers'],['Status',status[o.s]||o.s],['In the picture',o.f||'']];
   $('facts').replaceChildren(...rows.filter(r=>r[1]).flatMap(([a,b])=>[el('dt',{textContent:a}),el('dd',{textContent:b})]));
+  timeline(s);
   const[x,y]=xy(s),g=$('near').getContext('2d');g.clearRect(0,0,300,300);g.drawImage(art,x*100-100,y*100-100,300,300,0,0,300,300);
   $('nearb').replaceChildren(...[-1,0,1].flatMap(b=>[-1,0,1].map(a=>{const n=L[x+a]&&y+b>=0&&y+b<20?L[x+a]+String(y+b+1).padStart(2,'0'):'';
     if(!n)return el('span');const e=el('button',{textContent:n,disabled:!a&&!b});e.setAttribute('aria-label',a||b?'Open section '+n:'This section');e.onclick=()=>location.hash=n.toLowerCase();return e})));
@@ -204,7 +219,7 @@ function route(){
 addEventListener('hashchange',route);
 let lastW=innerWidth;addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;titles()}});
 document.fonts?.ready.then(()=>titles());
-art.onload=()=>{draw($('mini'),s=>SECTIONS[s].d);draw($('twice'),s=>SECTIONS[s].x);show(+$('time').value);route()};
+art.onload=()=>{draw($('mini'),s=>SECTIONS[s].d);draw($('twice'),s=>SECTIONS[s].h);show(+$('time').value);route()};
 // Opened straight from a folder, browsers won't let a page read the pixels of an image file, so use the copy inside canvas.js.
 if(location.protocol==='file:')document.body.append(el('script',{src:'canvas.js',onload:()=>art.src=CANVAS}));
 else art.src='canvas.png';

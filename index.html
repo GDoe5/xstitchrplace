@@ -35,7 +35,7 @@
   </div></section>
 
   <section class="block"><div class="wrap two">
-    <div><h2 data-stitch>Our story so far</h2><p class="note" style="margin-top:12px">Draft: these dates come from the project’s records. The full story is still being written.</p></div>
+    <h2 data-stitch>Our story so far</h2>
     <ol class="story" id="story"></ol>
   </div></section>
 
@@ -43,7 +43,8 @@
     <div><h2 data-stitch>Stitched all over again</h2><canvas id="twice" width="800" height="800" role="img" aria-label="The canvas with only the sections that had to be stitched again in colour"></canvas></div>
     <div>
       <p>Not every completed piece of stitching has made it to assembly. One was lost in the post, one was stitched from the wrong pattern, some were mistakenly stitched on the wrong size of fabric, and often we lost touch with the person who had it. When that happens, someone has to stitch all 10,000 stitches again.</p>
-      <p>So far that’s happened to <b id="lost">32</b> sections. Stitchers have already finished <b id="redone">26</b> of them again, which is around <span id="extra">2,600</span> extra hours of work.<span id="left2"> The other <b id="todo">6</b> are the last sections we need.</span></p>
+      <p>So far that’s happened to <b id="lost">32</b> sections. Stitchers have already finished <b id="redone">26</b> of them again, which is around <span id="extra">2,600</span> extra hours of work.<span id="thrice"></span><span id="left2"> The other <b id="todo">6</b> are the last sections we need.</span></p>
+      <p>More than 100 other sections changed hands before they were finished, sometimes because we stopped hearing back.</p>
       <h3>Finished again</h3><p class="refs" id="redonel"></p>
       <h3 id="todoh">Still to be finished again</h3><p class="refs" id="todol"></p>
     </div>
@@ -69,7 +70,7 @@
     <h1 data-stitch>The canvas</h1>
     <p>View each section’s progress pictures. See the timeline of progress for stitching and collecting for assembly.</p>
     <p class="when" id="when" data-stitch></p>
-    <p class="tints"><i class="fin"></i><span id="nfin"></span><b id="pfin"></b><i class="arr"></i><span id="narr"></span><b id="parr"></b></p>
+    <p class="tints"><i class="all"></i><span id="nall"></span><b id="pall"></b><i class="fin"></i><span id="nfin"></span><b id="pfin"></b><i class="arr"></i><span id="narr"></span><b id="parr"></b><i class="lost"></i><span id="nlost"></span><b id="plost"></b></p>
     <div class="bars" id="bars" aria-hidden="true"></div>
     <input type="range" id="time" min="0" step="1" aria-label="Month">
     <div class="ends"><span>April 2022</span><span>Today</span></div>
@@ -91,6 +92,8 @@
     <div class="top"><span class="ref" id="ref" data-stitch></span><button class="x" id="close" aria-label="Close section">×</button></div>
     <h2 id="name"></h2>
     <dl id="facts"></dl>
+    <div class="months" id="strip2" aria-hidden="true"></div><div class="ends"><span>April 2022</span><span>Today</span></div>
+    <ol class="events" id="events" aria-label="What happened to this section"></ol>
     <div class="near" role="group" aria-label="This section and its neighbours"><canvas id="near" width="300" height="300"></canvas><div id="nearb"></div></div>
     <h3 id="flossh" data-stitch></h3>
     <div class="floss" id="floss" aria-hidden="true"></div>
